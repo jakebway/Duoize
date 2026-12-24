@@ -22,24 +22,25 @@ jobs:
       - uses: actions/checkout@v4
       - run: command -v xcodegen >/dev/null || brew install xcodegen
       - name: Test the engine
-        run: python3 Tests/Engine/run.py
+        run: set -o pipefail; python3 Tests/Engine/run.py 2>&1 | tee engine.log
       - name: Build Duoize for the simulator
         run: |
           set -o pipefail
-          bash Scripts/build-helper.sh iphonesimulator && xcodegen generate
+          { bash Scripts/build-helper.sh iphonesimulator && xcodegen generate; } 2>&1 | tee helper.log
           xcodebuild -project Duoize.xcodeproj -scheme Duoize -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -5
       - name: Check on the Duo
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/Duoize.app
           codesign -fs - "$APP"
-          python3 Tests/Duo/check.py "$APP"
+          python3 -u Tests/Duo/check.py "$APP" 2>&1 | tee check.log; exit ${PIPESTATUS[0]}
       - name: Publish the report
         if: always()
         env:
           TOKEN: ${{ github.token }}
         run: |
           mkdir -p report; grep -E "error:" build.log | sort -u | head -30 > report/build-errors.txt || true
+          for l in engine helper build check; do tail -c 6000 $l.log > report/$l-log.txt 2>/dev/null || true; done
           echo "$GITHUB_SHA ${{ job.status }}" > report/commit.txt
           cd report && git init -q -b ci-report && git add -A
           git -c user.name=duoize-ci -c user.email=ci@users.noreply.github.com commit -qm "Duo check $GITHUB_SHA"
