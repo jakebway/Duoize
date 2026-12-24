@@ -44,7 +44,7 @@ jobs:
         timeout-minutes: 30
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/Duoize.app
-          codesign -fs - "$APP"
+          codesign --deep -fs - "$APP"
           python3 -u Tests/Duo/check.py "$APP" 2>&1 | tee check.log
       - name: Publish the report
         if: always()

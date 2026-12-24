@@ -26,7 +26,7 @@ sh("clang", "-fobjc-arc", "-framework", "Foundation", "-o", f"{W}/hinge", "Tests
 def sample(name, kind, plist):
     app = f"{W}/{name}/Payload/{name}.app"; os.makedirs(app)
     if kind == "SWIFTUI": sh("xcrun", "swiftc", "-parse-as-library", "-sdk", SDK, "-target", "arm64-apple-ios17.0-simulator", f"{S}/OldSwiftUI.swift", "-o", f"{app}/{name}")
-    else: sh("xcrun", "clang", *TARGET, "-fobjc-arc", f"-D{kind}", "-framework", "UIKit", "-framework", "Foundation", f"{S}/Old.m", "-o", f"{app}/{name}")
+    else: sh("xcrun", "clang", *TARGET, "-fobjc-arc", f"-D{kind}", "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics", f"{S}/Old.m", "-o", f"{app}/{name}")
     if kind == "STORY": sh("xcrun", "ibtool", "--compile", f"{app}/Main.storyboardc", "--target-device", "iphone", "--minimum-deployment-target", "17.0", f"{S}/Main.storyboard")
     sh("xcrun", "vtool", "-set-build-version", "iossim", "15.0", "18.0", "-replace", "-output", f"{app}/x", f"{app}/{name}"); os.replace(f"{app}/x", f"{app}/{name}"); os.chmod(f"{app}/{name}", 0o755)
     info = {"CFBundleExecutable": name, "CFBundleIdentifier": f"test.{name.lower()}", "CFBundleName": name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1",
