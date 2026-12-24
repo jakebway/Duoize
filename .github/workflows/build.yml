@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26          # the xcode-27 machines can have long queues; build-ipa.sh sets the 27.1 version either way
     timeout-minutes: 45
     steps:
       - name: Check out the code
