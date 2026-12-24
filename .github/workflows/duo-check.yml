@@ -1,0 +1,46 @@
+name: Duo check
+
+# Patches small old-style apps and opens them on the iPhone Duo simulator, folded and unfolded. Never part of a normal build:
+# start it by hand, or push to the "check" branch. Results and screenshots land on the ci-report branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [check]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: duo-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Test the engine
+        run: python3 Tests/Engine/run.py
+      - name: Build Duoize for the simulator
+        run: |
+          set -o pipefail
+          bash Scripts/build-helper.sh iphonesimulator && xcodegen generate
+          xcodebuild -project Duoize.xcodeproj -scheme Duoize -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -5
+      - name: Check on the Duo
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/Duoize.app
+          codesign -fs - "$APP"
+          python3 Tests/Duo/check.py "$APP"
+      - name: Publish the report
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p report; grep -E "error:" build.log | sort -u | head -30 > report/build-errors.txt || true
+          echo "$GITHUB_SHA ${{ job.status }}" > report/commit.txt
+          cd report && git init -q -b ci-report && git add -A
+          git -c user.name=duoize-ci -c user.email=ci@users.noreply.github.com commit -qm "Duo check $GITHUB_SHA"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" ci-report

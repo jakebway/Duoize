@@ -1,0 +1,10 @@
+build/
+report/
+*.log
+*.xcodeproj
+*.ipa
+Payload/
+Duoize/Info.plist
+Duoize/Resources/DuoHelper.bin
+.DS_Store
+__pycache__/
