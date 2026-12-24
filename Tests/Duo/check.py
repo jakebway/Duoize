@@ -80,9 +80,9 @@ code, story = sample("OldCode", "CODE", {}), sample("OldStory", "STORY", {"UIMai
 modern = sample("OldScene", "SCENE", {"UIApplicationSceneManifest": scene, "UIRequiresFullScreen": True}); swiftui = sample("OldSwiftUI", "SWIFTUI", {})
 
 duos = re.findall(r"iPhone Duo[^(]*\(([0-9A-F-]{36})\)", sim("list", "devices", "available")); UDID = duos[-1]
-sim("boot", UDID, ok=False); sim("bootstatus", UDID, "-b"); time.sleep(10)
 
 try:
+    sim("boot", UDID, ok=False); sh("xcrun", "simctl", "bootstatus", UDID, "-b", timeout=900); time.sleep(10); say("simulator is up")
     # Before: what an untouched app gets, so the "after" means something.
     _, up, small, before = run(code, "code-before"); expect("untouched app opens", up)
     # Control: only the label, no helper. iOS is expected to refuse it; if not, the helper isn't needed any more.

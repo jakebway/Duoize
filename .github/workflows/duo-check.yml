@@ -14,34 +14,38 @@ concurrency:
   group: duo-check
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash          # stops at the first error, also inside pipes
+
+env:
+  TOKEN: ${{ github.token }}
+
 jobs:
   check:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: command -v xcodegen >/dev/null || brew install xcodegen
+      - run: bash Scripts/publish-report.sh ci-report started
       - name: Test the engine
-        run: set -o pipefail; python3 Tests/Engine/run.py 2>&1 | tee engine.log
+        timeout-minutes: 8
+        run: python3 -u Tests/Engine/run.py 2>&1 | tee engine.log
+      - run: bash Scripts/publish-report.sh ci-report engine-done
+      - run: command -v xcodegen >/dev/null || brew install xcodegen
       - name: Build Duoize for the simulator
+        timeout-minutes: 15
         run: |
-          set -o pipefail
           { bash Scripts/build-helper.sh iphonesimulator && xcodegen generate; } 2>&1 | tee helper.log
           xcodebuild -project Duoize.xcodeproj -scheme Duoize -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -5
+      - run: bash Scripts/publish-report.sh ci-report app-built
       - name: Check on the Duo
+        timeout-minutes: 30
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/Duoize.app
           codesign -fs - "$APP"
-          python3 -u Tests/Duo/check.py "$APP" 2>&1 | tee check.log; exit ${PIPESTATUS[0]}
+          python3 -u Tests/Duo/check.py "$APP" 2>&1 | tee check.log
       - name: Publish the report
         if: always()
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p report; grep -E "error:" build.log | sort -u | head -30 > report/build-errors.txt || true
-          for l in engine helper build check; do tail -c 6000 $l.log > report/$l-log.txt 2>/dev/null || true; done
-          echo "$GITHUB_SHA ${{ job.status }}" > report/commit.txt
-          cd report && git init -q -b ci-report && git add -A
-          git -c user.name=duoize-ci -c user.email=ci@users.noreply.github.com commit -qm "Duo check $GITHUB_SHA"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" ci-report
+        run: bash Scripts/publish-report.sh ci-report "finished-${{ job.status }}"

@@ -58,13 +58,11 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      - name: Save the build log
+      - name: Keep the log of a failed build (branch build-report)
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build-ipa.log
-          if-no-files-found: ignore
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash Scripts/publish-report.sh build-report failed
 
       - name: Replace the release with this build
         if: success()
