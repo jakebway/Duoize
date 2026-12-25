@@ -9,7 +9,7 @@ S = "Tests/Duo/samples"; results = []; failed = []
 
 def sh(*a, ok=True, timeout=300):
     r = subprocess.run([str(x) for x in a], capture_output=True, text=True, timeout=timeout)
-    if ok and r.returncode: raise SystemExit(f"FAILED {' '.join(map(str, a))}\n{r.stdout[-3000:]}\n{r.stderr[-6000:]}")
+    if ok and r.returncode: raise RuntimeError(f"FAILED {' '.join(map(str, a))}\n{r.stdout[-3000:]}\n{r.stderr[-6000:]}")
     return r.stdout + (r.stderr if not ok else "")
 
 def say(line): print(line, flush=True); results.append(line)
@@ -76,41 +76,61 @@ def duoize(ipa, tag, style="whole", fix="nofix", helper=f"{W}/DuoHelper.bin"):
     out = f"{W}/{tag}.ipa"; say("     " + sh(f"{W}/duoize", ipa, out, helper, style, fix).strip().replace("\n", " |")); return out
 
 scene = {"UIApplicationSupportsMultipleScenes": False, "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [{"UISceneConfigurationName": "D", "UISceneDelegateClassName": "OldSceneDelegate"}]}}
-code, story = sample("OldCode", "CODE", {}), sample("OldStory", "STORY", {"UIMainStoryboardFile": "Main"})
-modern = sample("OldScene", "SCENE", {"UIApplicationSceneManifest": scene, "UIRequiresFullScreen": True}); swiftui = sample("OldSwiftUI", "SWIFTUI", {})
 
-duos = re.findall(r"iPhone Duo[^(]*\(([0-9A-F-]{36})\)", sim("list", "devices", "available")); UDID = duos[-1]
+def section(fn):                       # one broken part must not hide the results of the others
+    try: fn()
+    except Exception as e: expect(f"{fn.__name__} finished ({type(e).__name__}: {str(e)[-1500:]})", False)
 
-try:
+code = sample("OldCode", "CODE", {})
+
+def start():
+    global UDID
+    UDID = re.findall(r"iPhone Duo[^(]*\(([0-9A-F-]{36})\)", sim("list", "devices", "available"))[-1]
     sim("boot", UDID, ok=False); sh("xcrun", "simctl", "bootstatus", UDID, "-b", timeout=900); time.sleep(10); say("simulator is up")
-    # Before: what an untouched app gets, so the "after" means something.
-    _, up, small, before = run(code, "code-before"); expect("untouched app opens", up)
-    # Control: only the label, no helper. iOS is expected to refuse it; if not, the helper isn't needed any more.
+
+def before():
+    # What an untouched app gets, so the "after" means something.
+    _, up, _, _ = run(code, "code-before"); expect("untouched app opens", up)
+
+def label_only():
+    # Control: only the new label, no helper. iOS is expected to refuse it; if not, the helper isn't needed any more.
     label = f"{W}/label"; shutil.copytree(f"{W}/OldCode", label); exe = f"{label}/Payload/OldCode.app/OldCode"
     sh("xcrun", "vtool", "-set-build-version", "iossim", "15.0", "27.1", "-replace", "-output", exe + "x", exe); os.replace(exe + "x", exe); os.chmod(exe, 0o755)
     subprocess.run(["zip", "-qry", "../label.ipa", "Payload"], cwd=label, check=True)
     _, up, _, _ = run(f"{W}/label.ipa", "code-label-only", False); say(f"     label only, no helper: {'opens' if up else 'crashes'}")
 
-    for ipa, tag in ((code, "code"), (story, "story")):
-        bid, up, small, big = run(duoize(ipa, tag + "-after"), tag + "-after")
-        expect(f"{tag}: opens", up); expect(f"{tag}: whole outer screen", small[:2] == (466, 678)); expect(f"{tag}: whole inner screen", big[:2] == (951, 669)); expect(f"{tag}: size answers match", big[2:] == big[:2])
-        ev = [l for l in lines(bid) if l.startswith("event")]; expect(f"{tag}: launch order", ev[1:2] == ["event active"]); expect(f"{tag}: storyboard window ready at launch", tag != "story" or ev[0].endswith("window=1"))
-        sim("launch", UDID, "com.apple.Preferences"); time.sleep(4); sim("launch", UDID, bid); time.sleep(4)
-        ev = [l[6:] for l in lines(bid) if l.startswith("event")]; say("     events: " + ", ".join(ev))
-        expect(f"{tag}: background and return", ev[1:6] == ["active", "resign", "background", "foreground", "active"])
+def older(ipa, tag):
+    bid, up, small, big = run(duoize(ipa, tag + "-after"), tag + "-after")
+    expect(f"{tag}: opens", up)
+    if not up: return
+    expect(f"{tag}: whole outer screen", small[:2] == (466, 678)); expect(f"{tag}: whole inner screen", big[:2] == (951, 669)); expect(f"{tag}: size answers match", big[2:] == big[:2])
+    ev = [l for l in lines(bid) if l.startswith("event")]; expect(f"{tag}: launch order", ev[1:2] == ["event active"]); expect(f"{tag}: storyboard window ready at launch", tag != "story" or ev[0].endswith("window=1"))
+    sim("launch", UDID, "com.apple.Preferences"); time.sleep(4); sim("launch", UDID, bid); time.sleep(4)
+    ev = [l[6:] for l in lines(bid) if l.startswith("event")]; say("     events: " + ", ".join(ev))
+    expect(f"{tag}: background and return", ev[1:6] == ["active", "resign", "background", "foreground", "active"])
 
-    _, up, _, big = run(duoize(modern, "scene-after"), "scene-after"); expect("scene app: opens full screen", up and big[:2] == (951, 669)); say(f"     without the size fix the app believes {big[2:]}")
-    _, up, _, big = run(duoize(modern, "scene-fix", fix="fix"), "scene-fix"); expect("scene app with size fix", up and big == (951, 669, 951, 669))
+def older_code(): older(code, "code")
+def older_storyboard(): older(sample("OldStory", "STORY", {"UIMainStoryboardFile": "Main"}), "story")
+
+def modern():
+    scene = {"UIApplicationSupportsMultipleScenes": False, "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [{"UISceneConfigurationName": "D", "UISceneDelegateClassName": "OldSceneDelegate"}]}}
+    ipa = sample("OldScene", "SCENE", {"UIApplicationSceneManifest": scene, "UIRequiresFullScreen": True})
+    _, up, _, big = run(duoize(ipa, "scene-after"), "scene-after"); expect("scene app: opens full screen", up and big[:2] == (951, 669)); say(f"     without the size fix the app believes {big[2:]}")
+    _, up, _, big = run(duoize(ipa, "scene-fix", fix="fix"), "scene-fix"); expect("scene app with size fix", up and big == (951, 669, 951, 669))
     _, up, _, big = run(duoize(f"{W}/scene-fix.ipa", "scene-clear", style="clear", fix="fix"), "scene-clear"); expect("adjusted to clear of camera", up and big[:2] == (871, 669))
-    _, up, _, big = run(duoize(swiftui, "swiftui-after"), "swiftui-after"); expect("SwiftUI app: opens full screen", up and big[:2] == (951, 669))
 
-    # Duoize itself.
-    if len(sys.argv) > 1:
-        sim("install", UDID, sys.argv[1]); me = "com.jakebway.duoize"
-        shutil.copy(code, "/tmp/duoize-test.ipa")
-        for step in ("empty", "ready", "done"):
-            fold("closed"); sim("terminate", UDID, me, ok=False); sim("launch", UDID, me, "-step", step); time.sleep(6); expect(f"Duoize runs ({step})", alive(me)); shot(f"app-{step}-folded", 1); fold("flat"); shot(f"app-{step}-open", 3)
-except Exception as e: expect(f"check finished ({type(e).__name__}: {e})", False)
+def swiftui():
+    _, up, _, big = run(duoize(sample("OldSwiftUI", "SWIFTUI", {}), "swiftui-after"), "swiftui-after"); expect("SwiftUI app: opens full screen", up and big[:2] == (951, 669))
+
+def duoize_itself():
+    sim("install", UDID, sys.argv[1]); me = "com.jakebway.duoize"
+    shutil.copy(code, "/tmp/duoize-test.ipa")
+    for step in ("empty", "ready", "done"):
+        fold("closed"); sim("terminate", UDID, me, ok=False); sim("launch", UDID, me, "-step", step); time.sleep(6)
+        expect(f"Duoize runs ({step})", alive(me)); shot(f"app-{step}-folded", 1); fold("flat"); shot(f"app-{step}-open", 3)
+
+try:
+    for part in [start, duoize_itself, before, label_only, older_code, older_storyboard, modern, swiftui]: section(part)
 finally:
     crashes = os.path.expanduser("~/Library/Logs/DiagnosticReports")
     for f in sorted(os.listdir(crashes) if os.path.isdir(crashes) else [])[:6]:
