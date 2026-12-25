@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One screen. Folded: the current app on top, finished apps below, the main button at the bottom.
-/// Open and wide: the current app on the left, finished apps on the right.
+/// Open and wide: the current app on the left, finished apps on the right (or one centered column while there are none).
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var phase
@@ -11,7 +11,9 @@ struct RootView: View {
             // On the folded Duo the system keeps a strip on the trailing edge for the camera and clock. Content below them may
             // use it; only the top corner has to stay clear.
             let strip = geo.safeAreaInsets.trailing > 30 ? geo.safeAreaInsets.trailing : 0
-            let twoColumns = geo.size.width > 720
+            let wide = geo.size.width > 720
+            let twoColumns = wide && !model.apps.isEmpty        // nothing to list yet: one centered column
+            let corner = wide ? 0 : strip
             ZStack {
                 Theme.bg.ignoresSafeArea()
                 if twoColumns {
@@ -28,10 +30,10 @@ struct RootView: View {
                     .padding(.horizontal, 28).padding(.vertical, 16)
                 } else {
                     VStack(spacing: 0) {
-                        title.padding(.trailing, strip)
+                        title.padding(.trailing, corner)
                         ScrollView {
                             VStack(spacing: 26) {
-                                StageView(tall: geo.size.height > 640, corner: strip)
+                                StageView(tall: geo.size.height > 640, corner: corner)
                                 FinishedList()
                             }
                             .padding(.top, 8).padding(.bottom, 20)
@@ -39,7 +41,7 @@ struct RootView: View {
                         .scrollBounceBehavior(.basedOnSize)
                         StageButtons()
                     }
-                    .frame(maxWidth: 600)
+                    .frame(maxWidth: 560)
                     .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 12)
                     .frame(width: geo.size.width + strip)
                     .frame(width: geo.size.width, alignment: .leading)

@@ -45,9 +45,9 @@ struct PatchError: LocalizedError {
 /// The original IPA is only ever read.
 enum Patcher {
     static let marker = "Duoize"        // Info.plist key the helper reads, and how we recognise our own work
-    static let helperName = "DuoHelper.dylib"
-    private static let helperLoad = "@executable_path/Frameworks/DuoHelper.dylib"
-    private static let helperNeeds: UInt32 = 96     // header space for loading the helper, plus the signature's own entry
+    static let helperName = "Duo.dylib"      // short on purpose: with it, even an app with the usual minimum of free header space fits
+    private static let helperLoad = "@executable_path/Frameworks/Duo.dylib"
+    private static let helperNeeds: UInt32 = 80     // header space for loading the helper, plus the signature's own entry
 
     // MARK: Looking
 

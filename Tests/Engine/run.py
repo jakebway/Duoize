@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 T = tempfile.mkdtemp(); CLI = os.path.join(T, "cli")
 subprocess.run([os.environ.get("CC", "clang"), "-g", "-O1", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined", "-D_GNU_SOURCE",
                 f"{HERE}/engine_cli.c", f"{ROOT}/Duoize/Engine/macho.c", f"{ROOT}/Duoize/Engine/ipazip.c", "-lz", "-o", CLI], check=True)
-HELPER = "@executable_path/Frameworks/DuoHelper.dylib"
+HELPER = "@executable_path/Frameworks/Duo.dylib"
 NEW = 0x1b0100
 
 def cli(*a, ok=True):
@@ -17,8 +17,9 @@ def cli(*a, ok=True):
 
 def info(p): return {k: int(v, 16 if k in ("sdk", "minos") else 10) for k, v in (x.split("=") for x in cli("inspect", p).split())}
 
-def macho(sdk=0x120000, version="build", room=512, crypt=0, cpu=0x100000c, signed=False, text=b""):
-    cmds = []
+def macho(sdk=0x120000, version="build", room=512, crypt=0, cpu=0x100000c, signed=False, text=b"", notes=False):
+    cmds = [struct.pack("<4I", c, 16, 7, 7) for c in (0x26, 0x2a, 0x29)] if notes else []
+    if notes: cmds.insert(1, struct.pack("<2I16s", 0x1b, 24, b"U" * 16))
     if version == "build": cmds.append(struct.pack("<6I", 0x32, 24, 2, 0xd0000, sdk, 0))
     if version == "min": cmds.append(struct.pack("<4I", 0x25, 16, 0xa0000, sdk))
     cmds.append(struct.pack("<6I", 0x2c, 24, 0, 0, crypt, 0))
@@ -49,6 +50,8 @@ need = (24 + len(HELPER) + 1 + 7) & ~7
 for room, signed, ok in ((need + 16, False, True), (need + 8, False, False), (need, True, True), (need - 8, True, False)):
     data = macho(room=room, signed=signed); p = save("r", data); cli("patch", p, hex(NEW), HELPER, ok=ok)
     if not ok: assert open(p, "rb").read() == data                                                     # refused means untouched
+data = macho(room=32, notes=True); p = save("tight", data); cli("patch", p, hex(NEW), HELPER); now = open(p, "rb").read()   # the usual minimum still fits
+assert info(p)["helper"] == 1 and info(p)["sdk"] == NEW and b"U" * 16 in now and now[600:] == data[600:]
 data = macho(crypt=1); p = save("c", data); assert "locked" in cli("patch", p, hex(NEW), ok=False) and open(p, "rb").read() == data
 p = save("32", struct.pack("<8I", 0xfeedface, 12, 0, 2, 0, 0, 0, 0)); assert info(p)["arm64"] == 0; assert "32-bit" in cli("patch", p, hex(NEW), ok=False)
 p = save("ui", macho(text=b"\0_$s7SwiftUI3AppPAAE4mainyyFZ\0")); assert info(p)["swiftui"] == 1

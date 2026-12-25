@@ -13,7 +13,7 @@ typedef struct {
     uint32_t sdk;           // SDK it says it was built with, as 0xMMMMmmpp (lowest of its 64-bit versions)
     uint32_t minos;         // oldest iOS it runs on
     uint32_t platform;      // 2 = iPhone, 7 = simulator, 0 = not recorded
-    uint32_t room;          // free bytes after the load commands (room to add the helper)
+    uint32_t room;          // bytes that can be used in the header for adding the helper
 } macho_info;
 
 #define MACHO_SDK(major, minor) ((uint32_t)(((major) << 16) | ((minor) << 8)))

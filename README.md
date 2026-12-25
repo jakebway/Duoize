@@ -41,7 +41,7 @@ If an app doesn't look right, open it under **Your Duo apps** and choose **Try o
 | --- | --- |
 | The SDK version in the app's main program and `Info.plist` becomes 27.1 (27.0 for Clear of camera) | iOS picks the screen size from it |
 | `UIRequiresFullScreen` is removed, and an empty launch screen is added if there was none | Both can bring the black bars back |
-| Older apps get `DuoHelper.dylib` | iOS won't open an app that claims SDK 27 but doesn't use scenes. The helper adds one and passes on the app's events |
+| Older apps get `Duo.dylib`, a small helper | iOS won't open an app that claims SDK 27 but doesn't use scenes. The helper adds one and passes on the app's events |
 | With the size fix, `UIScreen` answers with the app's real size | On an open Duo it otherwise reports the small outer screen |
 
 Everything else is copied across still compressed, byte for byte. App extensions (widgets, keyboards, share sheets) are left alone.
