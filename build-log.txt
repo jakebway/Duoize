@@ -1,0 +1,45 @@
+/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize.debug.dylib /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Duoize' from project 'Duoize')
+
+Ld /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize normal (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize.debug.dylib -o /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize
+
+CopySwiftLibs /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize.debug.dylib --scan-folder /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Frameworks --scan-folder /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/PlugIns --scan-folder /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/SystemExtensions --scan-folder /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.4b70lw/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.4b70lw/Metal.xctoolchain --module-name Duoize --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.jakebway.duoize --output /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Duoize --dependency-file /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Objects-normal/arm64/Duoize_dependency_info.dat --stringsdata-file /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Objects-normal/arm64/Duoize.SwiftFileList --metadata-file-list /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Objects-normal/arm64/Duoize.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-25 02:07:58.321 appintentsmetadataprocessor[5464:17605] Starting appintentsmetadataprocessor export
+2026-12-25 02:07:58.337 appintentsmetadataprocessor[5464:17605] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Info.plist --temp-dir-path /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/ssu --bundle-id com.jakebway.duoize --product-path /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app --extracted-metadata-path /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Metadata.appintents --metadata-file-list /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/Duoize.build/Debug-iphonesimulator/Duoize.build/Duoize.DependencyMetadataFileList --source-file /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app/Info.plist --archive-ssu-assets
+2026-12-25 02:07:58.400 appintentsnltrainingprocessor[5466:17608] Parsing options for appintentsnltrainingprocessor
+2026-12-25 02:07:58.401 appintentsnltrainingprocessor[5466:17608] Starting AppIntents SSU YAML Generation
+2026-12-25 02:07:58.409 appintentsnltrainingprocessor[5466:17608] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app
+
+Validate /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    builtin-validationUtility /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app (in target 'Duoize' from project 'Duoize')
+    cd /Users/runner/work/Duoize/Duoize
+    /usr/bin/touch -c /Users/runner/work/Duoize/Duoize/build/Build/Products/Debug-iphonesimulator/Duoize.app
+
+PruneExplicitPrecompiledModules /Users/runner/work/Duoize/Duoize/build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Duoize/Duoize/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+

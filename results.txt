@@ -1,0 +1,42 @@
+simulator SDK 27.1
+simulator is up
+PASS Duoize runs (empty)
+PASS Duoize runs (ready)
+PASS Duoize runs (done)
+     code-before: folded (375, 667, 375, 667), open (375, 667, 375, 667)
+PASS untouched app opens
+     label only, no helper: crashes
+     OldCode 1.0 built with 18.0: older |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: true))
+     code-after: folded (466, 678, 466, 678), open (951, 669, 951, 669)
+PASS code: opens
+PASS code: whole outer screen
+PASS code: whole inner screen
+PASS code: size answers match
+PASS code: launch order
+PASS code: storyboard window ready at launch
+     events: didFinish window=0, active, resign, background, foreground, active
+PASS code: background and return
+     OldStory 1.0 built with 18.0: older |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: true))
+     story-after: folded (466, 678, 466, 678), open (951, 669, 951, 669)
+PASS story: opens
+PASS story: whole outer screen
+PASS story: whole inner screen
+PASS story: size answers match
+PASS story: launch order
+PASS story: storyboard window ready at launch
+     events: didFinish window=1, active, resign, background, foreground, active
+PASS story: background and return
+     OldScene 1.0 built with 18.0: simple |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: false))
+     scene-after: folded (466, 678, 466, 678), open (951, 669, 466, 678)
+PASS scene app: opens full screen
+     without the size fix the app believes (466, 678)
+     OldScene 1.0 built with 18.0: simple |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: true))
+     scene-fix: folded (466, 678, 466, 678), open (951, 669, 951, 669)
+PASS scene app with size fix
+     OldScene 1.0 built with 18.0: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: true)) |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.clear, screenFix: true))
+     scene-clear: folded (386, 678, 386, 678), open (871, 669, 871, 669)
+PASS adjusted to clear of camera
+     OldSwiftUI 1.0 built with 18.0: simple |  now: duoized(duoize.PatchOptions(style: duoize.ScreenStyle.whole, screenFix: false))
+     swiftui-after: folded (466, 678), open (951, 669)
+PASS SwiftUI app: opens full screen
+0 failed
